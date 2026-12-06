@@ -176,8 +176,33 @@ function NationalFieldSelector({ field, onChange, architecture }: { field: Minin
   </section>;
 }
 
-function DistrictDashboardView({ field, setField, refresh, profile, zip, setZip, rainfall, setRainfall, displayScore, architecture }: { field: MiningField; setField: (field: FieldId) => void; refresh: number; profile: Profile; zip: string; setZip: (zip: string) => void; rainfall: boolean; setRainfall: (value: boolean) => void; displayScore: number; architecture: boolean }) {
+function DistrictDashboardView({
+  field,
+  setField,
+  refresh,
+  profile,
+  zip,
+  setZip,
+  compareZip,
+  setCompareZip,
+  rainfall,
+  setRainfall,
+  displayScore,
+  architecture,
+}: {
+  field: MiningField;
+  setField: (field: FieldId) => void;
+  refresh: number;
+  profile: Profile;
+  zip: string;
+  setZip: (zip: string) => void;
+  rainfall: boolean;
+  setRainfall: (value: boolean) => void;
+  displayScore: number;
+  architecture: boolean;
+}) {
   const meta = riskMeta(displayScore);
+  const compareProfile = field.profiles.find((item) => item.zip === compareZip && item.zip !== zip) ?? null;
   return (
     <div className="view-enter space-y-5">
       <NationalFieldSelector field={field} onChange={setField} architecture={architecture} />
@@ -315,6 +340,7 @@ function LegislativeView({ field, profile, architecture, score }: { field: Minin
 function MineWatchDashboard() {
   const [fieldId, setFieldId] = useState<FieldId>("pa");
   const [zip, setZip] = useState("18503");
+  const [compareZip, setCompareZip] = useState("");
   const [rainfall, setRainfall] = useState(false);
   const [architecture, setArchitecture] = useState(false);
   const [lightMode, setLightMode] = useState(false);
@@ -348,7 +374,12 @@ function MineWatchDashboard() {
     return () => cancelAnimationFrame(frame);
   }, [targetScore]);
   if (!profile) return null;
-  const changeField = (id: FieldId) => { setFieldId(id); setZip(miningFields[id].profiles[0]?.zip ?? ""); setRainfall(false); };
+  const changeField = (id: FieldId) => {
+    setFieldId(id);
+    setZip(miningFields[id].profiles[0]?.zip ?? "");
+    setCompareZip("");
+    setRainfall(false);
+  };
   const syncFeed = () => {
     if (syncing) return;
     setSyncing(true);
@@ -358,7 +389,25 @@ function MineWatchDashboard() {
     }, 1200);
   };
   const regionDispatches = [...dispatches.filter((item) => item.field === fieldId), ...sampleDispatches(field)];
-  const analytics = <DistrictDashboardView field={field} setField={changeField} refresh={refresh} profile={profile} zip={zip} setZip={(value) => { setZip(value); setRainfall(false); }} rainfall={rainfall} setRainfall={setRainfall} displayScore={displayScore} architecture={architecture} />;
+  const analytics = (
+    <DistrictDashboardView
+      field={field}
+      setField={changeField}
+      refresh={refresh}
+      profile={profile}
+      zip={zip}
+      setZip={(value) => {
+        setZip(value);
+        setRainfall(false);
+      }}
+      compareZip={compareZip}
+      setCompareZip={setCompareZip}
+      rainfall={rainfall}
+      setRainfall={setRainfall}
+      displayScore={displayScore}
+      architecture={architecture}
+    />
+  );
   return <main className="min-h-screen text-foreground">
     <div className="mx-auto flex min-h-screen max-w-[1500px] flex-col px-4 py-5 sm:px-6 lg:px-8">
       <div className="print-only hidden border-b border-border pb-4"><h1 className="text-2xl font-bold">MineWatch · Homeowner Briefing</h1><p className="text-xs text-muted-foreground">{field.district} · {profile.place} · modeled score {targetScore}/100</p></div>
