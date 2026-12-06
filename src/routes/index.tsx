@@ -168,7 +168,7 @@ function DistrictSelector({ field, zip, onChange }: { field: MiningField; zip: s
 }
 
 function NationalFieldSelector({ field, onChange, architecture }: { field: MiningField; onChange: (field: FieldId) => void; architecture: boolean }) {
-  return <section className="relative space-y-3 border-b border-border pb-5">
+  return <section className="no-print relative space-y-3 border-b border-border pb-5">
     {architecture && <ArchitectureBadge>{"<RegionalStateController />"}</ArchitectureBadge>}
     <h2 className="text-sm font-semibold">Select Active National Mining Field</h2>
     <div role="group" aria-label="Select Active National Mining Field" className="grid gap-2 md:grid-cols-3">{Object.values(miningFields).map((item) => <Button key={item.id} aria-pressed={field.id === item.id} variant="outline" onClick={() => onChange(item.id)} className={cn("h-auto min-h-16 justify-start whitespace-normal border-border px-4 py-3 text-left", field.id === item.id ? "border-safety bg-safety/10 text-safety" : "bg-secondary/40 text-ink-soft")}><MapPin className="size-4 shrink-0"/><span><span className="block text-xs font-semibold">{item.name}</span><span className="mt-1 block font-mono text-[9px]">{item.region}</span></span></Button>)}</div>
@@ -181,7 +181,7 @@ function DistrictDashboardView({ field, setField, refresh, profile, zip, setZip,
   return (
     <div className="view-enter space-y-5">
       <NationalFieldSelector field={field} onChange={setField} architecture={architecture} />
-      <section className="mine-panel relative rounded-lg border border-border p-4 sm:p-5">
+      <section className="no-print mine-panel relative rounded-lg border border-border p-4 sm:p-5">
         {architecture && <ArchitectureBadge>{"<DistrictSelector />"}</ArchitectureBadge>}
         <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end"><DistrictSelector field={field} zip={zip} onChange={setZip} /><div className="flex items-center gap-2 text-xs text-muted-foreground"><Radio className="signal-pulse size-3 text-risk-low" /><span>Regional pilot sensor model</span></div></div>
       </section>
@@ -190,7 +190,7 @@ function DistrictDashboardView({ field, setField, refresh, profile, zip, setZip,
         <Badge variant="outline" className={cn("shrink-0", meta.badge)}>{meta.label.toUpperCase()}</Badge>
       </section>
       <section className="grid gap-5 xl:grid-cols-[0.78fr_1.22fr]">
-        <Card className="mine-panel print-break-avoid relative rounded-lg border-border">
+        <Card className="no-print mine-panel print-break-avoid relative rounded-lg border-border">
           {architecture && <ArchitectureBadge>{"<RiskDial />"}</ArchitectureBadge>}
           <CardHeader className="p-5 pb-0"><SectionHeading icon={CircleGauge} eyebrow="Live assessment" title="Subsidence Risk Level Score" /></CardHeader>
           <CardContent className="p-5"><div key={refresh} className={refresh > 0 ? "telemetry-refresh" : ""}><RiskDial score={displayScore} /></div>{rainfall && <div role="alert" className="view-enter mt-4 flex gap-3 rounded-md border border-risk-critical/60 bg-risk-critical/10 p-4 text-sm leading-6 text-risk-critical"><AlertTriangle className="mt-1 size-5 shrink-0" /><p><strong>ALERT:</strong> Elevated moisture levels detected in the {profile.vein} layer. Structural risk augmented.</p></div>}<div className="mx-auto mt-2 flex max-w-md items-center justify-center gap-3 border-t border-border pt-4"><p className="text-center text-xs text-muted-foreground">Primary concern: <strong className="text-foreground">{profile.worst}</strong></p></div></CardContent>
@@ -382,12 +382,11 @@ function MineWatchDashboard() {
           <TabsTrigger value="legislative" className="min-h-11 whitespace-normal rounded-md px-2 text-xs data-[state=active]:bg-safety data-[state=active]:text-safety-foreground sm:px-4 sm:text-sm"><Landmark className="hidden size-4 sm:block"/>Legislative Tracker</TabsTrigger>
         </TabsList></Tabs>
       </header>
-      <Tabs value={workspace} onValueChange={(value) => setWorkspace(value as Workspace)} className="no-print mt-5">
+      <Tabs value={workspace} onValueChange={(value) => setWorkspace(value as Workspace)} className="mt-5">
         <TabsContent value="dashboard" className="mt-0">{analytics}</TabsContent>
         <TabsContent value="reporting" className="mt-0"><ReportingView field={field} zip={zip} architecture={architecture} dispatches={regionDispatches} onDispatch={(dispatch) => setDispatches((current) => [dispatch, ...current])}/></TabsContent>
         <TabsContent value="legislative" className="mt-0"><LegislativeView field={field} profile={profile} architecture={architecture} score={targetScore}/></TabsContent>
       </Tabs>
-      <div className="print-only hidden mt-5">{analytics}</div>
       <footer className="mt-auto pt-6">
         <div className="grid gap-5 border-y border-border py-5 md:grid-cols-3">{[
           ["National Unreclaimed Sites", "50,000+", "High-Priority Voids Tracked"],
